@@ -38,40 +38,36 @@ argocd account update-password
 ```
 
 
-## Github Integration
-create token: what can check kubernetes chart repo and config repo
-resource owner is org
-expiration -> 366 day (cen be regenerated on github)
+## GitHub integration
 
+Create a fine-grained GitHub personal access token for the `HomeProjectSandbox`
+organization with read-only **Contents** access to `basicsetup_kubernetes_config`.
+Argo CD accesses the public `basicsetup_kubernetes` chart repository anonymously.
 
-read only permissions
+From `kubernetes/argocd`, run the Make target and enter your GitHub username and
+token. The token prompt hides your input.
 
-access only selected repos:
-https://github.com/HomeProjectSandbox/basicsetup_kubernetes_config
-https://github.com/HomeProjectSandbox/basicsetup_kubernetes
-
-
-
-after that we can create secrets:
-```
-apiVersion: v1
-kind: Secret
-metadata:
-  name: private-repo-chart
-  namespace: argocd
-  labels:
-    argocd.argoproj.io/secret-type: repository
-stringData:
-  type: git
-  url: <your github url>
-  password: <your token>
-  username: <your github user>
-  project: my-project
-
-...
-# other secrets
+```sh
+make create_repo_secrets
 ```
 
+The target writes `.secrets/repositories.yaml` with owner-only permissions
+(`0600`). Git ignores the `.secrets/` directory. The manifest contains two
+repository Secrets for the Argo CD `default` project.
+
+- `private-repo-chart` registers the public `basicsetup_kubernetes` repository.
+- `private-repo-config` registers `basicsetup_kubernetes_config` with the GitHub
+  username and token you entered.
+
+After installing Argo CD, apply both Secrets to the `argocd` namespace in your
+current Kubernetes context.
+
+```sh
+make apply_repo_secrets
+```
+
+If a token is exposed, revoke it in GitHub and create a replacement. Run both
+targets again to update the local manifest and the cluster.
 
 ```
 k port-forward -n argocd svc/myargo-argocd-server 8080:80
