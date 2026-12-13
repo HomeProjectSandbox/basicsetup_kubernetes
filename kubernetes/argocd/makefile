@@ -12,6 +12,10 @@ install_mychart:
 	cd myargo && helm dependency build
 	cd myargo && helm install myargo . --namespace argocd --create-namespace
 
+.PHONY: update_mychart
+update_mychart:
+	cd myargo && helm dependency update
+	cd myargo && sudo helm upgrade myargo . --namespace argocd --kubeconfig /etc/rancher/k3s/k3s.yaml
 
 uninstall_mychart:
 	cd myargo && helm uninstall myargo -n argocd
