@@ -46,6 +46,8 @@ create_repo_secrets:
 		'  type: git' \
 		'  url: https://github.com/HomeProjectSandbox/basicsetup_kubernetes.git' \
 		'  project: default' \
+		"  username: '$${username//\'/\'\'}'" \
+		"  password: '$${token//\'/\'\'}'" \
 		'---' \
 		'apiVersion: v1' \
 		'kind: Secret' \
